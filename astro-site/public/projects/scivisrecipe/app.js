@@ -234,8 +234,15 @@ function openStudy(id){
  dialog.scrollTop=0;$('#close').focus({preventScroll:true})
 }
 document.onclick=e=>{const b=e.target.closest('[data-card]');if(b&&!ignoreClick)openStudy(b.dataset.card)};
-$('#close').onclick=()=>$('#detail').close();
-$('#detail').onclick=e=>{if(e.target===$('#detail'))$('#detail').close()};
+// Only an explicit dismissal clears a study link. A queued close after Replay
+// may arrive after the reader has already followed another link.
+function clearStudyLink(){
+ if(location.hash.startsWith('#atlas-'))history.replaceState(null,'','#atlas')
+}
+function dismissStudy(){clearStudyLink();$('#detail').close()}
+$('#close').onclick=dismissStudy;
+$('#detail').onclick=e=>{if(e.target===$('#detail'))dismissStudy()};
+$('#detail').addEventListener('cancel',clearStudyLink);
 // A shared Atlas link opens the full drawing, even when it belongs to a later selection.
 function linkedStudy(){
  if(!location.hash.startsWith('#atlas-'))return;
@@ -245,9 +252,6 @@ function linkedStudy(){
   openStudy(id)
  }
 }
-$('#detail').addEventListener('close',()=>{
- if(location.hash.startsWith('#atlas-'))history.replaceState(null,'','#atlas')
-});
 window.addEventListener('hashchange',()=>{
  if(location.hash.startsWith('#atlas-'))return linkedStudy();
  if($('#detail').open)$('#detail').close();
