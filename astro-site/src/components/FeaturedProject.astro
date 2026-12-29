@@ -1,0 +1,68 @@
+<section id="projects" class="page-section" aria-labelledby="project-heading">
+  <h2 class="section-title" id="project-heading">Featured Project</h2>
+  <a class="gallery" href="/projects/scivisrecipe/" aria-labelledby="gallery-title gallery-link" aria-describedby="gallery-summary">
+    <h3 id="gallery-title">SciVisRecipe</h3>
+    <p id="gallery-summary">My agent, Dot, learns by redrawing figures from papers. It remembers my feedback and combines ideas from different studies in our next figure.</p>
+    <span id="gallery-link">Explore the gallery <span aria-hidden="true">→</span></span>
+    <canvas id="miniature" aria-hidden="true"></canvas>
+  </a>
+</section>
+
+<style>
+  @font-face {
+    font-family: 'Source Serif 4';
+    src: url('/projects/scivisrecipe/fonts/source-serif.woff2') format('woff2');
+    font-weight: 300 600;
+    font-display: swap;
+  }
+  #projects {
+    --ridge-ink: #0d1b2a;
+    --ridge-teal: #0e7490;
+    --ridge-amber: #b45309;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    margin-bottom: 44px;
+  }
+  #project-heading { margin-bottom: 18px; }
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(275px, 36%) minmax(0, 1fr);
+    grid-template-rows: 1.2fr auto 1fr;
+    column-gap: 5%;
+    align-items: center;
+    color: var(--ink);
+  }
+  #gallery-title {
+    font: 350 clamp(44px, 4.9vw, 70px)/1.06 'Source Serif 4', Georgia, serif;
+    letter-spacing: -.054em;
+    color: var(--ridge-ink);
+    margin: 0 0 15px;
+    align-self: end;
+    width: fit-content;
+  }
+  #gallery-summary { margin: 0; max-width: 44ch; font-size: 15px; line-height: 1.76; }
+  #gallery-link { display: flex; align-items: center; gap: 8px; align-self: start; margin-top: 21px; color: var(--accent); font-size: 14px; }
+  #gallery-link span { font-size: 18px; line-height: 1; transition: transform .32s ease; }
+  .gallery:is(:hover,:focus-visible) #gallery-link span { transform: translateX(5px); }
+  #miniature {
+    width: 100%;
+    height: clamp(218px, 20vw, 300px);
+    grid-column: 2;
+    grid-row: 1 / 4;
+    mask-image: linear-gradient(90deg, transparent, black 10% 92%, transparent);
+  }
+  @media (max-width: 760px) {
+    #projects { margin-bottom: 36px; }
+    .gallery { display: flex; flex-direction: column; align-items: start; }
+    #miniature { order: -1; height: clamp(144px, 42vw, 226px); margin: 0 0 16px; }
+    #gallery-title { align-self: start; font-size: clamp(42px, 11vw, 56px); margin-bottom: 10px; }
+    #gallery-summary { font-size: 14px; max-width: 52ch; }
+    #gallery-link { margin-top: 14px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #miniature { view-transition-name: recipe-field; }
+  }
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    #gallery-title { view-transition-name: recipe-name; }
+  }
+</style>

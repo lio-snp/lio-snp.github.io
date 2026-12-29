@@ -1,0 +1,35 @@
+/* Browsers without cross-document transitions follow the same two links. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(recipe-field),
+  ::view-transition-group(recipe-name) {
+    animation-duration: .78s;
+    animation-timing-function: cubic-bezier(.22,.78,.24,1);
+  }
+  ::view-transition-group(recipe-name) { z-index: 2; }
+  /* Scale one live drawing. Two cross-faded sections would show two markers. */
+  ::view-transition-old(recipe-field):not(:only-child),
+  ::view-transition-old(recipe-name):not(:only-child) { display: none; }
+  ::view-transition-new(recipe-field):not(:only-child),
+  ::view-transition-new(recipe-name):not(:only-child) {
+    height: 100%;
+    width: 100%;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) { animation: exit-page .16s ease both; }
+  ::view-transition-new(root) { animation: enter-page .4s .25s ease both; }
+  @keyframes exit-page { to { opacity: 0; } }
+  @keyframes enter-page { from { opacity: 0; } }
+  @media (min-width: 761px) {
+    .hero h1 { view-transition-name: recipe-name; }
+  }
+  #field { view-transition-name: recipe-field; }
+  html.from-projects .intro > * { animation: none; }
+  html:active-view-transition { scroll-behavior: auto; }
+  .hero.transferring h1, .hero.transferring #field,
+  .hero.passed h1, .hero.passed #field { view-transition-name: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #projects .gallery #gallery-link span { transition: none; transform: none; }
+}

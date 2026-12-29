@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1f3f4">
+<title>SciVisRecipe · Visual memory for scientific agents</title>
+<meta name="description" content="Four animated studies of how a visual idea travels between scientific figures, with an atlas of the drawings behind them.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="collection.js"></script><script defer src="illustrations.js"></script><script defer src="handoff.js"></script><script defer src="ridge.js"></script><script defer src="landscape.js"></script><script defer blocking="render" src="app.js"></script>
+<link rel="stylesheet" href="/homepage/crossing.css">
+<script>
+// Keep the ridge open on arrival. Direct visits retain the standalone opening.
+if (document.referrer && new URL(document.referrer).origin === location.origin) {
+  document.documentElement.classList.add('from-projects');
+}
+</script>
+</head>
+<body id="overview">
+<a class="skip" href="#lab">Skip to recipes</a>
+<header><div class="wrap topbar">
+<a href="#overview" class="brand" aria-label="SciVisRecipe"><img src="mark.svg" width="50" height="32" alt=""><span>SciVisRecipe</span></a>
+<nav aria-label="Project"><a href="#lab">Recipes</a><a href="#atlas">Atlas</a><a href="#journal">Notes</a></nav>
+<a class="author" href="/#projects" aria-label="Back to Yanlin Liu’s featured project"><span aria-hidden="true">←</span> Yanlin Liu</a>
+<button class="menu" aria-expanded="false" aria-label="Navigation"><i data-i="menu"></i></button>
+</div></header>
+<main>
+<div id="journey">
+<section class="hero" aria-labelledby="name">
+<div class="intro">
+<h1 id="name">SciVisRecipe</h1>
+<p>A visual memory for scientific agents</p>
+</div>
+<div id="passage" aria-hidden="true">
+<div id="observe"><p>One point, three views.</p><span>Watch the amber dot as the drawing comes apart.</span></div>
+<div id="apply"><p>From a ridge to a rim.</p><span>Dot takes a crop from one study and two cuts through a surface from another.</span></div>
+</div>
+<figure class="plate">
+<button id="plate" aria-label="Separate the surface into contours and samples" aria-pressed="false">
+<canvas id="field" role="img" aria-label="An engraved landscape with one amber section. Select to unfold its contours and samples."></canvas></button>
+<figcaption class="wrap">
+<a id="watch" href="#lab"><i data-i="down"></i> <span>Scroll to explore</span></a>
+<button id="byline" aria-haspopup="dialog" aria-controls="notebook"><img src="dot.svg" alt="" width="33" height="33"><span>My Dot updates this gallery</span></button>
+<button id="layers"><i data-i="stack"></i> <span>Separate layers</span></button>
+</figcaption>
+</figure>
+<div id="borrowings" aria-label="Earlier studies behind this recipe">
+<button data-card="photo"><img src="art/photo.png" alt="">Photo crop</button>
+<i data-i="plus"></i>
+<button data-card="analysis"><img src="art/analysis.png" alt="">Field slices</button>
+</div>
+<div id="transfer" aria-hidden="true">
+<svg id="landing" viewBox="0 0 820 374"></svg>
+<canvas id="weave"></canvas>
+</div>
+</section>
+<section class="wrap part" id="lab">
+<div class="sectiontop"><h2>Recipes</h2>
+<div class="choices" id="cases" role="group" aria-label="Choose a scientific case"></div></div>
+<div class="experiment">
+<div class="left">
+<div class="plot"><svg viewBox="0 0 820 374" role="img" id="scene"></svg>
+<button id="full" aria-label="Inspect the complete figure" title="Inspect the complete figure"><i data-i="expand"></i></button>
+</div>
+<div class="transport">
+<button class="play" id="play" aria-label="Play"></button>
+<div class="timeline">
+<input type="range" min="0" max="300" step="1" value="0" id="time" aria-label="Figure reconstruction">
+<div id="stages"></div>
+</div>
+<button id="restart" title="Restart" aria-label="Restart"><i data-i="replay"></i></button>
+</div>
+</div>
+<aside class="story">
+<h3 id="question"></h3>
+<p id="explanation" aria-live="polite"></p>
+<div class="references"><div id="refTitle"></div><div id="links"></div></div>
+<button id="proof" class="textlink">Full study <i data-i="right"></i></button>
+</aside>
+</div>
+</section>
+</div>
+<section class="wrap part" id="atlas">
+<div class="sectiontop"><h2>Visual Memory Atlas</h2>
+<div class="tools">
+<label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="Search" aria-label="Search figures"></label>
+<div class="zoom"><button id="minus" aria-label="Zoom out"><i data-i="minus"></i></button><button id="fit" aria-label="Reset view" title="Reset view">100%</button><button id="plus" aria-label="Zoom in"><i data-i="plus"></i></button></div>
+</div></div>
+<div class="groups choices" role="group" aria-label="Arrange studies"><button data-mode="role" aria-pressed="true">Figure role</button><button data-mode="logic" aria-pressed="false">Visual reasoning</button><button data-mode="time" aria-pressed="false">Study date</button></div>
+<div class="visually-hidden" id="count" aria-live="polite"></div>
+<div class="board" id="board" tabindex="0" aria-label="Figure atlas. Drag to pan, or use arrow keys. Use plus and minus to zoom. Select a drawing to open it.">
+<div id="map"><div id="labels"></div><svg id="edges" aria-hidden="true"></svg><div id="thumbs"></div></div>
+<div id="empty" hidden>No matching studies. <button class="textlink" id="clear">Clear search</button></div>
+</div>
+</section>
+<section class="wrap part" id="journal">
+<h2>Notes on learning</h2><div id="entries"></div>
+</section>
+</main>
+<footer class="wrap"><details><summary>About SciVisRecipe</summary>
+<p>SciVisRecipe helps an agent study how scientists draw a figure, remember an author’s preferences and try a design choice on a new problem. Each recipe keeps track of when that choice helped and when to leave it out.</p>
+<p>These animations replay selected decisions from the project. The examples include a photograph and synthetic studies. Learning here means updating an external memory. Reader comparisons are reported individually.</p></details>
+<a href="#overview" class="textlink">Back to top <i data-i="up"></i></a></footer>
+<dialog id="notebook" aria-labelledby="noteHeading">
+<div class="dialogBody">
+<div class="dhead"><span class="signature"><img src="dot.svg" alt="" width="39" height="39">Yanlin Liu &amp; Dot</span><button id="shutNote" aria-label="Close notes"><i data-i="close"></i></button></div>
+<h2 id="noteHeading">How I use SciVisRecipe</h2>
+<p>I ask my agent, Dot, to redraw a figure, keep the decisions that helped me read it, and try them on a different problem. This gallery is my working collection.</p>
+<div id="examples">
+<button id="seeCup"><img src="art/relief.png" alt=""><span><b>Two moves on a cup</b>Follow a point from the photograph to a surface. Height now measures a change in pixel values.</span><i data-i="right"></i></button>
+<button data-card="signal"><img src="art/signal.png" alt=""><span><b>Two studies, one spectrogram</b>Dot borrowed a time marker from tracking and a distance mark from resonance.</span><i data-i="right"></i></button>
+<button data-card="sweep"><img src="art/sweep.png" alt=""><span><b>A preference I taught Dot</b>I asked for smaller markers. Here I can compare the same crossing with and without center dots.</span><i data-i="right"></i></button>
+</div>
+<p class="edition">Selected studies through 29 Dec 2026</p>
+</div>
+</dialog>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="dialogBody">
+<div class="dhead"><span id="detailRole"></span><button id="close" aria-label="Close"><i data-i="close"></i></button></div>
+<h3 id="detailTitle"></h3>
+<div id="views" class="choices" role="group" aria-label="Compare versions"></div>
+<div id="original"><img id="art" alt=""></div>
+<div class="smallprint"><span id="artCredit"></span><a id="enlarge" target="_blank" rel="noopener">Full resolution <i data-i="external"></i></a></div>
+<div id="details"></div><div id="related"></div>
+</div></dialog>
+<noscript>Enable JavaScript to explore the figures in this gallery.</noscript>
+</body></html>

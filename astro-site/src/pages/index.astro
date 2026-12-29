@@ -5,6 +5,7 @@ import ConformalScoreCard from '@/components/notes/ConformalScoreCard.astro';
 import CrossAssetCard from '@/components/notes/CrossAssetCard.astro';
 import StitchingCard from '@/components/notes/StitchingCard.astro';
 import Analytics from '@/components/Analytics.astro';
+import FeaturedProject from '@/components/FeaturedProject.astro';
 ---
 <!doctype html>
 <html lang="en">
@@ -16,6 +17,7 @@ import Analytics from '@/components/Analytics.astro';
     <title>Yanlin Liu | Financial AI, LLMs & Reinforcement Learning</title>
     <Favicons />
     <Analytics />
+    <link rel="stylesheet" href="/homepage/crossing.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
@@ -25,6 +27,8 @@ import Analytics from '@/components/Analytics.astro';
     <script src="/homepage/content.js" is:inline defer></script>
     <script src="/homepage/app.js" is:inline defer></script>
     <script src="/homepage/black-cat-sample.js" is:inline defer></script>
+    <script is:inline defer src="/projects/scivisrecipe/ridge.js"></script>
+    <script is:inline {...{ defer: true, blocking: 'render' }} src="/homepage/miniature.js"></script>
   </head>
   <body>
     <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -50,6 +54,7 @@ import Analytics from '@/components/Analytics.astro';
         <nav class="journal-nav" aria-label="Page sections">
           <a href="#about" data-nav="about">About</a>
           <a href="#featured" data-nav="featured">Research</a>
+          <a href="#projects" data-nav="projects">Projects</a>
           <a href="#research-path" data-nav="research-path">Path</a>
           <a href="#news" data-nav="news">News</a>
           <a href="#notes" data-nav="notes">Notes</a>
@@ -86,6 +91,8 @@ import Analytics from '@/components/Analytics.astro';
           <h2 id="featured-title" class="section-title">Featured Research</h2>
           <div id="featured-list" class="featured-grid"></div>
         </section>
+
+        <FeaturedProject />
 
         <section class="page-section research-path" id="research-path" aria-labelledby="research-path-title">
           <h2 id="research-path-title" class="section-title">My Research Path</h2>
