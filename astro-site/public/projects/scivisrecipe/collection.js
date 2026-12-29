@@ -1,4 +1,4 @@
-// Public-safe captions for local project examples. References point to paper pages, never hosted copies.
+// The opening collection dates from December 2026. References point to paper pages, never hosted copies.
 const citations={
  rim:['Lee et al. · Fig. 1','https://arxiv.org/pdf/2603.19158v1#page=1'],
  raft:['Teed & Deng · RAFT, Fig. 2','https://arxiv.org/pdf/2003.12039v3#page=6'],
@@ -31,7 +31,7 @@ const catalog=[
  ['peaks',1,1,29,'Windows to activations','Which input windows supply the maxima?','Route two spans of a synthetic signal to their filter outputs. Each filter takes the positive part of a dot product. The weighted sum reaches 6.2 against a threshold of 4.','The links identify the selected windows in this constructed calculation. A change of stride or padding changes the correspondence.',['activation','causal']],
  ['pressure',2,2,28,'Pressure on a plate','Do both pressures trigger the alarm?','Hold the support and color scale fixed across two load patterns. Peaks reach 94.8 and 69.0 kPa. The alarm depends on the mean over the plate outside the holes.','This plate is synthetic. Judging the alarm by the darkest pixel substitutes an extreme value for an area average.',['activation','analysis']],
  ['resonance',3,2,29,'Resonance after release','Does a released resonator always shift upward?','Compare the two readings within a specimen. Each span begins at zero. D and J fall slightly, B stays level and C rises by just one kilohertz.','These ten constructed pairs are independent. In the acoustic study, a short line carries the signed change. The numeric columns stay behind.',['signal','recognition'],['Signed readout','Absolute values']]
-].map(([id,role,logic,day,name,title,reading,limit,related,versions,ref])=>({id,role,logic,day,name,title,reading,limit,related,versions,ref}));
+].map(([id,role,logic,day,name,title,reading,limit,related,versions,ref])=>({id,role,logic,date:`2026-12-${day}`,name,title,reading,limit,related,versions,ref}));
 const item=id=>catalog.find(c=>c.id===id);
 const labs={
  relief:{tab:'Fig. 1 · Motivation',note:'Real photograph by Rachel Michetti (CC0). The field is computed from the original pixels. This animation reinterprets the project study.',refs:['photo','ideal','analysis'],links:['Photo crop','Ideal edge','Field slices'],steps:[
@@ -64,3 +64,34 @@ const journal=[
  ['shifts','When a borrowed line gets in the way','The stepped outline preserved order, but two model readers preferred the simpler control. A single point already exposed the interruption.'],
  ['sweep','An author’s note about marker size','The request was to keep dots, strokes and legend text in proportion. A controlled redraw tests whether the dots need to be there at all.']
 ];
+
+// New studies are plain data. Keep unpublished notes, paths and source files out of this format.
+const displayDate=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const fortnight=iso=>iso.slice(0,8)+(Number(iso.slice(8))<16?'01':'16');
+function selectionLabel(start){
+ const end=new Date(start+'T00:00:00Z');
+ if(end.getUTCDate()===1)end.setUTCDate(15);
+ else end.setUTCMonth(end.getUTCMonth()+1,0);
+ return Number(start.slice(8))+'–'+displayDate(end.toISOString().slice(0,10));
+}
+function validateSelections(rows){
+ const check=ok=>{if(!ok)throw new Error('Invalid Atlas selection')};
+ const ids=new Set(catalog.map(c=>c.id)), counts=new Map();
+ const fields='date,id,limit,logic,name,reading,related,role,title,versions';
+ const label=(v,n)=>typeof v==='string' && v.trim() && v.length<=n && !/[<>"&\u0000-\u001f]/.test(v);
+ check(Array.isArray(rows));
+ for(const row of rows){
+  check(Object.keys(row).sort().join(',')===fields);
+  const {id,date,name,title,role,logic,reading,limit,versions,related}=row;
+  check(typeof id==='string' && /^dot-[a-z][a-z0-9-]{1,45}$/.test(id) && !id.endsWith('-off') && !ids.has(id));
+  check(typeof date==='string' && /^20\d\d-\d\d-\d\d$/.test(date) && new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date);
+  const start=fortnight(date);
+  counts.set(start,(counts.get(start)||0)+1);
+  check(counts.get(start)<=2);
+  check(Number.isInteger(role) && roleNames[role] && Number.isInteger(logic) && logicNames[logic]);
+  check(label(name,38) && label(title,120) && label(reading,480) && label(limit,450));
+  check(Array.isArray(versions) && versions.length===2 && versions[0]!==versions[1] && versions.every(v=>label(v,32)));
+  check(Array.isArray(related) && related.length>=1 && related.length<=3 && related.every(key=>ids.has(key)));
+  ids.add(id);
+ }
+}

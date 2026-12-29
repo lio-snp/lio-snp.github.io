@@ -103,7 +103,16 @@ $('#entries').innerHTML=journal.map(([id,title,copy])=>'<button class="entry" da
 // The atlas repositions the same nodes, keeping search and keyboard focus intact.
 let mode='role', zoom=1,lastWidth=0, pinned=false;
 const board=$('#board'),map=$('#map');
-$('#thumbs').innerHTML=catalog.map(c=>'<button class="thumbnail" id="node-'+c.id+'" data-card="'+c.id+'" title="'+c.title+'" aria-label="'+c.name+'. '+c.title+'"><img decoding="async" draggable="false" src="art/'+c.id+'.png" alt=""><span>'+c.name+'</span></button>').join('');
+function mountStudies(studies){
+ const thumbnails=studies.map(c=>'<button class="thumbnail" id="node-'+c.id+'" data-card="'+c.id+'" title="'+c.title+'" aria-label="'+c.name+'. '+c.title+'"><img decoding="async" draggable="false" src="art/'+c.id+'.png" alt=""><span>'+c.name+'</span></button>').join('');
+ $('#thumbs').insertAdjacentHTML('beforeend',thumbnails);
+ for(const c of studies){
+  const b=$('#node-'+c.id);
+  b.onmouseenter=b.onfocus=()=>highlight(c);
+  b.onmouseleave=b.onblur=()=>highlight(null);
+ }
+}
+mountStudies(catalog);
 function highlight(c){
  const edges=$('#edges');edges.innerHTML='';
  $$('.thumbnail').forEach(n=>n.classList.remove('dim','linked','origin'));
@@ -138,12 +147,12 @@ function arrange(reset=true){
  const width=board.clientWidth; lastWidth=width;
  const query=$('#search').value.trim().toLowerCase().split(/\s+/);
  const slots=new Map();
- const set=c=>mode==='time'?(c.day<=12?'12–14 Dec':c.day<=17?'15–17 Dec':c.day<29?'18–28 Dec':'29 Dec'):mode==='logic'?logicNames[c.logic]:roleNames[c.role];
- const all=mode==='time'?['12–14 Dec','15–17 Dec','18–28 Dec','29 Dec']:mode==='logic'?logicNames:roleNames;
+ const set=c=>mode==='time'?fortnight(c.date):mode==='logic'?logicNames[c.logic]:roleNames[c.role];
+ const all=mode==='time'?[...new Set(catalog.map(set))].sort().reverse():mode==='logic'?logicNames:roleNames;
  all.forEach(k=>slots.set(k,[]));
  let found=0;
  for(let c of catalog){
-  const haystack=[c.name,c.title,c.reading,c.limit,roleNames[c.role],logicNames[c.logic],c.ref?citations[c.ref][0]:''].join(' ').toLowerCase();
+  const haystack=[c.name,c.date,displayDate(c.date),c.title,c.reading,c.limit,roleNames[c.role],logicNames[c.logic],c.ref?citations[c.ref][0]:''].join(' ').toLowerCase();
   const show=query.every(v=>haystack.includes(v));
   $('#node-'+c.id).hidden=!show;
   if(show){slots.get(set(c)).push(c);found++}
@@ -159,7 +168,7 @@ function arrange(reset=true){
  let y=12,lines='',order=0;
  for(let [label,arr] of slots){
   if(!arr.length)continue;
-  lines+='<div style="left:'+pad+'px;top:'+(y+5)+'px">'+label+'</div>';y+=44;
+  lines+='<div style="left:'+pad+'px;top:'+(y+5)+'px">'+(mode==='time'?selectionLabel(label):label)+'</div>';y+=44;
   arr.forEach((c,i)=>{
    const x=pad+i%cols*(cell+gap),pos=y+Math.floor(i/cols)*(ht+gap);
    const n=$('#node-'+c.id);
@@ -202,10 +211,6 @@ board.onpointermove=e=>{
 function stopPan(){pinned=false;startPan=null;board.classList.remove('panning');setTimeout(()=>ignoreClick=false,0)}
 window.addEventListener('pointerup',stopPan);window.addEventListener('pointercancel',stopPan);
 board.onkeydown=e=>{if(e.key==='+'||e.key==='=')changeScale(zoom+.25);if(e.key==='-')changeScale(zoom-.25)};
-$$('.thumbnail').forEach(b=>{
- b.onmouseenter=()=>highlight(item(b.dataset.card));b.onmouseleave=()=>highlight(null);
- b.onfocus=()=>highlight(item(b.dataset.card));b.onblur=()=>highlight(null);
-});
 new ResizeObserver(()=>{if(board.clientWidth!==lastWidth)arrange()}).observe(board);
 function openStudy(id){
  const c=item(id),dialog=$('#detail');
@@ -220,7 +225,7 @@ function openStudy(id){
  };
  $('#views').innerHTML=c.versions?c.versions.map(t=>'<button>'+t+'</button>').join(''):'';
  $$('#views button').forEach((b,j)=>b.onclick=()=>view(j));view(0);
- $('#artCredit').textContent=(['photo','relief','analysis'].includes(id)?'Photo by Rachel Michetti · CC0':'Constructed example')+'   /   '+c.day+' Dec 2026';
+ $('#artCredit').textContent=(['photo','relief','analysis'].includes(id)?'Photo by Rachel Michetti · CC0':'Constructed example')+'   /   '+displayDate(c.date);
  $('#details').innerHTML='<div><h4>How to read it</h4><p>'+c.reading+'</p>'+(labs[id]?'<p class="source">'+labs[id].note+'</p>':'')+(c.ref?cite(c.ref):'')+'</div><div><h4>What to carry forward</h4><p>'+c.limit+'</p></div>';
  $('#related').innerHTML='<span class="small">Related studies</span>'+c.related.map(relatedBtn).join('')+(labs[id]?'<button class="strong" id="replay">Replay in lab '+icon('right')+'</button>':'');
  if(labs[id])$('#replay').onclick=()=>visitLab(id);
@@ -240,3 +245,18 @@ const landing=prepareLanding();
 const initial=location.hash.startsWith('#lab-')?location.hash.slice(5):'';
 choose(Object.hasOwn(labs,initial)?initial:'relief');arrange();activateNav();cover();
 if(Object.hasOwn(labs,initial))$('#lab').scrollIntoView({behavior:'instant'});
+
+// Loading the optional supplement never delays the opening animation.
+fetch('selections.json').then(response=>{
+ if(!response.ok)throw new Error('Atlas supplement unavailable');
+ return response.json();
+}).then(rows=>{
+ validateSelections(rows);
+ if(!rows.length)return;
+ rows.sort((a,b)=>b.date.localeCompare(a.date));
+ catalog.unshift(...rows);
+ mountStudies(rows);
+ const latest=catalog.reduce((max,c)=>c.date>max?c.date:max,'');
+ $('.edition').textContent='Selected studies through '+displayDate(latest);
+ arrange(false);
+}).catch(error=>console.warn('Showing the opening collection.',error));
