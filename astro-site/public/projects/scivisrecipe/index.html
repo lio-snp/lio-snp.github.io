@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f1f3f4">
 <title>SciVisRecipe · Visual memory for scientific agents</title>
-<meta name="description" content="Four animated studies of how a visual idea travels between scientific figures, with an atlas of the drawings behind them.">
+<meta name="description" content="Six animated studies of how a visual idea travels between scientific figures, with an atlas of the drawings behind them.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script defer src="data.js"></script><script defer src="collection.js"></script><script defer src="illustrations.js"></script><script defer src="handoff.js"></script><script defer src="ridge.js"></script><script defer src="landscape.js"></script><script defer blocking="render" src="app.js"></script>
@@ -86,8 +86,7 @@ if (document.referrer && new URL(document.referrer).origin === location.origin) 
 <label class="search"><i data-i="search"></i><input type="search" id="search" placeholder="Search" aria-label="Search figures"></label>
 <div class="zoom"><button id="minus" aria-label="Zoom out"><i data-i="minus"></i></button><button id="fit" aria-label="Reset view" title="Reset view">100%</button><button id="plus" aria-label="Zoom in"><i data-i="plus"></i></button></div>
 </div></div>
-<div class="groups choices" role="group" aria-label="Arrange studies"><button data-mode="role" aria-pressed="true">Figure role</button><button data-mode="logic" aria-pressed="false">Visual reasoning</button><button data-mode="time" aria-pressed="false">Study date</button></div>
-<div class="visually-hidden" id="count" aria-live="polite"></div>
+<div class="groups choices" role="group" aria-label="Arrange studies"><button data-mode="role" aria-pressed="true">Figure role</button><button data-mode="logic" aria-pressed="false">Visual reasoning</button><button data-mode="time" aria-pressed="false">Study date</button><span id="count" aria-live="polite"></span></div>
 <div class="board" id="board" tabindex="0" aria-label="Figure atlas. Drag to pan, or use arrow keys. Use plus and minus to zoom. Select a drawing to open it.">
 <div id="map"><div id="labels"></div><svg id="edges" aria-hidden="true"></svg><div id="thumbs"></div></div>
 <div id="empty" hidden>No matching studies. <button class="textlink" id="clear">Clear search</button></div>

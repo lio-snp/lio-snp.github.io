@@ -7,8 +7,8 @@ const crypto = require('node:crypto');
 
 const root = path.join(__dirname, '../public/projects/scivisrecipe');
 const read = file => fs.readFileSync(path.join(root, file));
-const { catalog, validateSelections, selectionLabel, fortnight } = vm.runInNewContext(
-  read('collection.js') + '\n({catalog, validateSelections, selectionLabel, fortnight})'
+const { catalog, labs, citations, journal, validateSelections, selectionLabel, fortnight } = vm.runInNewContext(
+  read('collection.js') + '\n({catalog, labs, citations, journal, validateSelections, selectionLabel, fortnight})'
 );
 
 test('Atlas dates use the study calendar even in another time zone', () => {
@@ -49,4 +49,39 @@ test('published pairs are complete, distinct, and present in the manifest', () =
   for(const file of fs.readdirSync(path.join(root,'art'))){
     if(file.startsWith('dot-')) assert(files.has(file), 'Unlisted asset '+file);
   }
+});
+
+test('the collection, notes and interactive recipes resolve to real drawings', () => {
+  const ids = new Set(catalog.map(c=>c.id));
+  assert.equal(ids.size, catalog.length);
+  for(const entry of catalog){
+    for(const key of entry.related) assert(ids.has(key), key);
+    if(entry.ref) assert(citations[entry.ref], entry.ref);
+  }
+  for(const [id] of journal) assert(ids.has(id), id);
+  for(const [id,lab] of Object.entries(labs)){
+    assert(ids.has(id), id);
+    assert.equal(lab.steps.length, 4);
+    assert.equal(lab.refs.length, lab.links.length);
+    for(const ref of lab.refs) assert(ids.has(ref), ref);
+  }
+});
+
+test('the moving markers and the thermometer traces preserve the stated comparisons', () => {
+  const {spotX, temperature} = vm.runInNewContext(read('illustrations.js')+'\n({spotX,temperature})');
+  const hits = Array.from(spotX, ([orange,blue])=>{
+    assert.equal(orange[2],0);
+    return blue.indexOf(0);
+  });
+  assert.deepEqual(hits,[3,2,1]);
+  const [target,late,flat,high]=temperature;
+  assert.equal(target.length,25);
+  for(const trace of [late,flat,high]){
+    assert.equal(trace.length,target.length);
+    const mse=trace.reduce((sum,v,i)=>sum+(v-target[i])**2,0)/trace.length;
+    assert.equal(mse.toFixed(2),'21.28');
+  }
+  assert.deepEqual(late.slice(2),target.slice(0,-2));
+  assert(Math.max(...flat)<32);
+  assert(high.every((v,i)=>Math.abs(v-target[i]-4.613025)<1e-6));
 });

@@ -1,4 +1,4 @@
-// Projection and geometry for the four interactive studies.
+// Projection and geometry for the interactive studies.
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
 const green='#0e7490', ink='#0d1b2a', rust='#b45309', blue='#1f3552', faint='#718193';
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -32,7 +32,7 @@ const pose=(item,t)=>{
 function prepareScene(id){
  tracks=[];
  const svg=$('#scene');
- svg.innerHTML=({relief:rimScene,raft:raftScene,epochs:epochScene,signal:soundScene})[id]();
+ svg.innerHTML=({relief:rimScene,raft:raftScene,epochs:epochScene,signal:soundScene,crossing:crossingScene,loss:lossScene})[id]();
  tracks.forEach(t=>t.el=svg.querySelector('#'+t.id));
 }
 const picture=(id,x,y,w,h)=>'<image href="art/'+id+'.png" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';
@@ -164,4 +164,68 @@ function soundScene(){
  fixed(textAt(381,99,'Vessel',15)+textAt(381,275,'Fan',15),[0,1,1,0])+
  fixed(textAt(588,182,'Same time, different estimates',15,green),[0,1,0,0])+
  fixed(textAt(588,182,'Compare the gap at frame 16',15,green)+textAt(643,104,'−8.41 Hz',16,rust,'start')+textAt(643,260,'+13.59 Hz',16,rust,'start'),[0,0,1,0])
+}
+
+// Synthetic inputs shared with the full studies. Positions at one-second intervals, then temperatures by minute.
+const spotX=[
+ [[-2,-1,0,1,2],[-2,-1.8,-1.2,0,2]],
+ [[-2,-1,0,1,2],[-2,-1,0,1,2]],
+ [[-2,-1,0,1,2],[-2,0,1.2,1.8,2]]
+];
+const temperature=[
+ [20,20,20,20,20,20,20,20,22,26,30,34,38,42,42,42,41,39,37,34,31,28,25,22,20],
+ [20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,22.0,26.0,30.0,34.0,38.0,42.0,42.0,42.0,41.0,39.0,37.0,34.0,31.0,28.0,25.0],
+ [20.0,20.0,20.0,20.0,20.0,20.0,20.0,20.0,22.0,26.0,30.0,31.2431902,31.5674439,31.8916976,31.8916976,31.8916976,31.8106342,31.6485073,31.4863805,31.2431902,31.0,28.0,25.0,22.0,20.0],
+ [24.613025,24.613025,24.613025,24.613025,24.613025,24.613025,24.613025,24.613025,26.613025,30.613025,34.613025,38.613025,42.613025,46.613025,46.613025,46.613025,45.613025,43.613025,41.613025,38.613025,35.613025,32.613025,29.613025,26.613025,24.613025]
+];
+
+// One path geometry, three clocks. Move the markers in the same coordinates as the paths.
+function crossingScene(){
+ const colors=[rust,green],slope=[-.5,.5],unit=44;
+ const pathPair=repeat(2,k=>{
+  const m=slope[k],c=colors[k];
+  const x0=unit*spotX[0][k][0],end=2*unit;
+  return seg(-3*unit,-3*unit*m,x0,x0*m,c,5)+seg(x0,x0*m,end,end*m,c,2.6)+
+   poly([[end,end*m],[end-13,(end-13)*m-5],[end-13,(end-13)*m+5]],c)+
+   circle(x0,x0*m,5,'white',c,2.6);
+ });
+ let paths='',spots='';
+ spotX.forEach((pair,i)=>{
+  const center=160+270*i;
+  const front=[452,184,1.72,i===1?1:0],later=[center,184,1];
+  paths+=group(pathPair,[front,later,later,later]);
+  pair.forEach((samples,k)=>{
+   const marker=([x,y,s,o],t)=>{
+    const dx=unit*s*samples[t];
+    return [x+dx,y+slope[k]*dx,s,o];
+   };
+   spots+=group(circle(0,0,k?7:12,colors[k],'white',1.8),
+    [marker(front,0),marker(later,0),marker(later,1),marker(later,2)]);
+  });
+ });
+ const clock=repeat(3,i=>fixed(textAt(410,338,'t = '+i+' s',25),[0,0,1,2].map(t=>Number(t===i))));
+ return paths+spots+clock
+}
+
+function lossScene(){
+ const w=216,h=204,x=t=>t*w/24,y=v=>(48-v)*h/30;
+ const trace=(values,c,width,extra='')=>path(values.map((v,t)=>pt(x(t),y(v))).join('L'),c,width,extra);
+ const frame=rect(0,0,w,h,'none',blue,1.2)+
+  [0,12,24].map(t=>seg(x(t),h,x(t),h+5)+textAt(x(t),h+26,t,20)).join('')+
+  [20,30,40].map(v=>seg(-5,y(v),0,y(v))+textAt(-10,y(v)+6,v,20,ink,'end')).join('');
+ const target=temperature[0],dashed=trace(target,ink,2.2,'stroke-dasharray="6 4"');
+ const intro=[291,64,1.1],opacity=[.85,.62,1];
+ let axes='',lines='',guides='';
+ temperature.slice(1).forEach((values,i)=>{
+  const dest=[50+i*268,72,1],start=[...intro,+(i===1)];
+  axes+=group(frame,[start,dest,dest,dest]);
+  lines+=group(trace(values,green,3,'stroke-linejoin="round"'),[[...intro,opacity[i]],dest,dest,dest]);
+  guides+=group(dashed,[[...intro,0],[...dest,0],dest,dest]);
+  const gaps=[[10,12,14],[13,15],[4,13,22]][i].map(t=>seg(x(t),y(target[t]),x(t),y(values[t]),rust,2.4)).join('');
+  guides+=group(gaps,[[...intro,0],[...dest,0],[...dest,0],dest]);
+ });
+ return axes+lines+guides+fixed(textAt(410,352,'Time (min)',22))+
+  fixed(textAt(246,65,'°C',20),[1,0,0,0])+fixed(textAt(21,65,'°C',20),[0,1,1,1])+
+  fixed(seg(237,29,273,29,green,3)+textAt(283,36,'Reading',22,ink,'start')+
+   seg(419,29,455,29,ink,2.2,'6 4')+textAt(465,36,'Reference',22,ink,'start'),[0,0,1,1])
 }

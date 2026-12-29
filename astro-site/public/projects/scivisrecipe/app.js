@@ -158,10 +158,10 @@ function arrange(reset=true){
   if(show){slots.get(set(c)).push(c);found++}
  }
  $('#empty').hidden=found!==0;
- $('#count').textContent=found+' of '+catalog.length+' studies';
+ $('#count').textContent=(found===catalog.length?'':found+' of ')+catalog.length+' studies';
  $('#fit').textContent=Math.round(zoom*100)+'%';
  $('#minus').disabled=zoom<=.75;$('#plus').disabled=zoom>=2;
- const cols=width<560?2:width<890?3:width<1050?4:5;
+ const cols=width<560?2:width<890?3:width<1050||mode==='role'?4:5;
  const gap=width<600?16:28,pad=width<600?4:6;
  const cell=Math.max(110,(width-pad*2-(cols-1)*gap)/cols*zoom),ht=Math.round(cell*.60+28);
  const mw=Math.max(width,cols*cell+(cols-1)*gap+pad*2);
@@ -214,6 +214,7 @@ board.onkeydown=e=>{if(e.key==='+'||e.key==='=')changeScale(zoom+.25);if(e.key==
 new ResizeObserver(()=>{if(board.clientWidth!==lastWidth)arrange()}).observe(board);
 function openStudy(id){
  const c=item(id),dialog=$('#detail');
+ if(location.hash.startsWith('#atlas'))history.replaceState(null,'','#atlas-'+id);
  pause();highlight(null);
  $('#detailRole').textContent=roleNames[c.role]+'   /   '+logicNames[c.logic];
  $('#detailTitle').textContent=c.title;
@@ -235,7 +236,21 @@ function openStudy(id){
 document.onclick=e=>{const b=e.target.closest('[data-card]');if(b&&!ignoreClick)openStudy(b.dataset.card)};
 $('#close').onclick=()=>$('#detail').close();
 $('#detail').onclick=e=>{if(e.target===$('#detail'))$('#detail').close()};
+// A shared Atlas link opens the full drawing, even when it belongs to a later selection.
+function linkedStudy(){
+ if(!location.hash.startsWith('#atlas-'))return;
+ const id=location.hash.slice(7);
+ if(item(id)){
+  $('#atlas').scrollIntoView({behavior:'instant'});
+  openStudy(id)
+ }
+}
+$('#detail').addEventListener('close',()=>{
+ if(location.hash.startsWith('#atlas-'))history.replaceState(null,'','#atlas')
+});
 window.addEventListener('hashchange',()=>{
+ if(location.hash.startsWith('#atlas-'))return linkedStudy();
+ if($('#detail').open)$('#detail').close();
  const id=location.hash.slice(5);
  if(location.hash.startsWith('#lab-')&&Object.hasOwn(labs,id)){
   choose(id);$('#lab').scrollIntoView({block:'start'})
@@ -245,6 +260,7 @@ const landing=prepareLanding();
 const initial=location.hash.startsWith('#lab-')?location.hash.slice(5):'';
 choose(Object.hasOwn(labs,initial)?initial:'relief');arrange();activateNav();cover();
 if(Object.hasOwn(labs,initial))$('#lab').scrollIntoView({behavior:'instant'});
+else linkedStudy();
 
 // Loading the optional supplement never delays the opening animation.
 fetch('selections.json').then(response=>{
@@ -259,4 +275,5 @@ fetch('selections.json').then(response=>{
  const latest=catalog.reduce((max,c)=>c.date>max?c.date:max,'');
  $('.edition').textContent='Selected studies through '+displayDate(latest);
  arrange(false);
+ if(!$('#detail').open)linkedStudy();
 }).catch(error=>console.warn('Showing the opening collection.',error));
