@@ -47,13 +47,15 @@ window.SITE_DATA = {
     { id: 'sme', name: 'SME', start: '2025-01', end: null, note: 'I worked on satellite data and credit-risk prediction at FIC.' },
     { id: 'eventalign', name: 'EventAlign', start: '2026-02', end: null, note: 'Why are the AUC gains so small?', from: ['lending', 'sme'] },
     { id: 'gift', name: 'GIFT', start: '2026-03', end: null, note: "Could LESR's approach help trading agents learn from fewer samples?" },
-    { id: 'pairwise', name: 'Beyond Pairwise', start: '2026-05', end: '2026-07', note: 'I liked Physics of Language Models, then moved toward theory to fit my compute budget.' }
+    { id: 'pairwise', name: 'Beyond Pairwise', start: '2026-05', end: '2026-07', note: 'I liked Physics of Language Models, then moved toward theory to fit my compute budget.' },
+    { id: 'tag', name: 'TAG', start: '2026-11', end: null, note: 'If we cover 90% of trajectories, which 10% do we miss?' },
+    { id: 'amend', name: 'Amend', start: '2026-12', end: null, note: 'If I already know when a notice arrived, does reading it improve the forecast?', from: ['eventalign'] }
   ],
   finance: [
     {
       title: 'Can Remote Sensing Climate Information Improve Dynamic Risk Monitoring of SME Loans?',
       authors: 'Yanlin Liu, Zhiyong Li, Wenhan Dai, Mingyan Leng',
-      venue: 'Working paper',
+      venue: 'Working paper · Accepted at CSCR IV',
       year: '2026'
     }
   ],
@@ -72,12 +74,12 @@ window.SITE_DATA = {
       id: 'pairwise',
       title: 'Beyond Pairwise Statistics: Local Visibility Does Not Ensure Learning',
       authors: 'Yanlin Liu, Zhicheng Li',
-      venue: 'Under review at AAAI 2027',
+      venue: 'Working paper, in revision',
       year: 2026,
-      type: 'Under review',
+      type: 'Working paper',
       topics: ['Machine Learning', 'Evaluation'],
       href: '',
-      citation: '@misc{liu2026beyondpairwise,\n  title={Beyond Pairwise Statistics: Local Visibility Does Not Ensure Learning},\n  author={Liu, Yanlin and Li, Zhicheng},\n  year={2026},\n  note={Manuscript under review}\n}'
+      citation: '@misc{liu2026beyondpairwise,\n  title={Beyond Pairwise Statistics: Local Visibility Does Not Ensure Learning},\n  author={Liu, Yanlin and Li, Zhicheng},\n  year={2026},\n  note={Working paper, in revision}\n}'
     },
     {
       id: 'gift',

@@ -67,12 +67,11 @@ function renderResearchPath() {
   const root = byId('research-path');
   const scroll = byId('research-path-scroll');
   const canvas = byId('research-path-canvas');
-  const drawing = byId('research-path-drawing');
   const marks = byId('research-path-marks');
-  const monthWidth = 48;
+  const monthWidth = 54;
   const leftInset = 40;
-  const axisY = 398;
-  const rows = { lending: 90, sme: 175, eventalign: 265, gift: 355, pairwise: 90 };
+  const rows = { lending: 90, pairwise: 90, tag: 90, sme: 175, eventalign: 265, amend: 355, gift: 445 };
+  const axisY = Math.max(...Object.values(rows)) + 43;
   const dateForMonth = (month) => new Date(`${month}-01T00:00:00Z`);
   const origin = dateForMonth(data.researchPath[0].start);
   const today = new Date();
@@ -88,7 +87,7 @@ function renderResearchPath() {
     const start = dateForMonth(project.start);
     const lastMonth = project.end && dateForMonth(project.end);
     // A completed end month is inclusive: May–July spans all three months.
-    const end = lastMonth ? new Date(Date.UTC(lastMonth.getUTCFullYear(), lastMonth.getUTCMonth() + 1, 1)) : now;
+    const end = lastMonth ? new Date(Date.UTC(lastMonth.getUTCFullYear(), lastMonth.getUTCMonth() + 1, 1)) : new Date(Math.max(start, now));
     const period = !lastMonth ? `${dateLabel.format(start)}–present`
       : start.getUTCFullYear() === lastMonth.getUTCFullYear()
         ? `${monthLabel.format(start)}–${dateLabel.format(lastMonth)}`
@@ -96,9 +95,11 @@ function renderResearchPath() {
     return { ...project, left: x(start), right: x(end), y: rows[project.id], period };
   });
   const axisEnd = Math.max(x(now), ...projects.map((project) => project.right));
-  const width = Math.max(1440, axisEnd + 80, ...projects.map((project) => project.left + 325));
-  canvas.style.width = `${width}px`;
-  drawing.setAttribute('viewBox', `0 0 ${width} 435`);
+  // At the scroll limit, leave the preceding month's dot visible beside the last label.
+  const lastStart = Math.max(...projects.map((project) => project.left));
+  canvas.style.width = `calc(${lastStart}px + min(325px, 100% - ${monthWidth + 8}px))`;
+  canvas.style.minWidth = `${Math.max(1440, axisEnd + 80)}px`;
+  canvas.style.height = `${axisY + 37}px`;
 
   function mark(tag, attributes, text) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -122,7 +123,7 @@ function renderResearchPath() {
   mark('text', { class: 'path-time', x: x(now), y: axisY + 24, 'text-anchor': 'end' }, 'Now');
 
   byId('research-path-nodes').innerHTML = projects.map((project) => `
-    <button type="button" class="path-node" data-project="${escapeHtml(project.id)}" style="left:${project.left}px;top:${project.y - 75}px" aria-pressed="false" aria-label="${escapeHtml(`${project.name}. ${project.period}. ${project.note}`)}" title="${escapeHtml(project.period)}">
+    <button type="button" class="path-node" data-project="${escapeHtml(project.id)}" style="left:${project.left}px;top:${project.y - 78}px" aria-pressed="false" aria-label="${escapeHtml(`${project.name}. ${project.period}. ${project.note}`)}" title="${escapeHtml(project.period)}">
       <span class="path-node-heading"><span class="path-node-name">${escapeHtml(project.name)}</span><span class="path-node-period" aria-hidden="true">${escapeHtml(project.period)}</span></span>
       <span class="path-node-note">${escapeHtml(project.note)}</span>
     </button>
