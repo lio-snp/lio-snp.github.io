@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "dot-bottle",
+    "role": 3,
+    "logic": 3,
+    "date": "2026-12-30",
+    "name": "The misplaced peak",
+    "title": "Where did the apple response land?",
+    "reading": "Five of the six maps peak inside the dark outline. In the bottom right map, the apple sits on the right but the darkest spot falls inside the faint bottle on the left. Switch to the target alone. You can still see the miss, but you have to look back at the scene to name what it hit.",
+    "limit": "A forecast plot kept the same observations visible as the bands changed. Here the objects stay in place as the word changes. Keep faint outlines when the identity of a neighbor matters. For a simple hit or miss, the target alone is enough.",
+    "related": [
+      "facade",
+      "tracking"
+    ],
+    "versions": [
+      "All outlines",
+      "Target only"
+    ]
+  }
+]
